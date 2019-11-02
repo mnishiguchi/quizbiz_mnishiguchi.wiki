@@ -348,7 +348,13 @@ type Quiz
 ## The `Connect` component
 
 ```jsx
-  <Connect query={graphqlOperation(someGraphqlQuery)}>
+  <Connect
+    query={graphqlOperation(ListQuizzes)}
+    subscription={graphqlOperation(SubscribeToQuizzes)}
+    onSubscriptionMsg={(prev, data) => {
+      // Updata the old data with new data
+    }}
+  >
     {({ data: { listItems }, loading, error }) => {
       if (error) return <h1>Error</h1>;
       if (loading || !listItems) return <h3>No data yet...</h3>;
@@ -357,6 +363,25 @@ type Quiz
     }}
   </Connect>
 ```
+
+## Cleaning up amplify resources
+
+### Checklist
+
+- `git add and push` for all the changes
+  - ex. `schema.graphql`
+- Take a back up for database in needed
+- Run `amplify delete`
+  - All resources managed by Amplify will be deleted such as DunamoDB tables, IAM toles, AppSync resolvers and S3 buckets
+- Disable or delete user for Amplify
+
+Alternatively we can manually clean up resources
+
+- Delete AppSync API
+- DeleteDynamoDB tables
+- Delete IAM roles
+  - db access
+  - logging
 
 ## TODO
 
