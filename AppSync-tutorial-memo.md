@@ -298,7 +298,7 @@ In AppSync Queries page, log in as that user using the app client ID.
 
 - Now I can run queries.
 
-## Authorization for queries and mutations
+## Authorization for object access in queries and mutations
 
 ### authorization checks
 
@@ -343,6 +343,19 @@ type Quiz
   title: String!
   questions: [Question] @connection
 }
+```
+
+## The `Connect` component
+
+```jsx
+  <Connect query={graphqlOperation(someGraphqlQuery)}>
+    {({ data: { listItems }, loading, error }) => {
+      if (error) return <h1>Error</h1>;
+      if (loading || !listItems) return <h3>No data yet...</h3>;
+
+      return <ItemView gqlItems={listItems ? listItems.items : []} />;
+    }}
+  </Connect>
 ```
 
 ## TODO
