@@ -75,7 +75,11 @@ client -> request template  -> data source -> response template -> client
            Format request                      Dump JSON
 ```
 
-https://docs.aws.amazon.com/appsync/latest/devguide/resolver-util-reference.html
+- docs: https://docs.aws.amazon.com/appsync/latest/devguide/resolver-util-reference.html
+
+## Queries
+
+- example queries: https://gist.github.com/mnishiguchi/afdb9863cefdea21f9543871c2f4991b
 
 ## Create an APP
 
@@ -84,3 +88,57 @@ npx create-react-app quizbiz_mnishiguchi
 cd quizbiz_mnishiguchi
 yarn add lodash async-retry semantic-ui-css semantic-ui-react aws-amplify-react aws-amplify
 ```
+
+## Set up Amplify
+
+- Create IAM user with `AdministratorAccess` policy or equivalent group
+  - Get credentials
+- Run `amplify init`
+  - `Do you want to use an AWS profile?: No`
+  - Paste in credentials
+  - (Apmlify will create CloudFormation stack and resources)
+
+```bash
+$ amplify status
+
+Current Environment: dev
+
+| Category | Resource name | Operation | Provider plugin |
+| -------- | ------------- | --------- | --------------- |
+```
+
+## Add static site housting
+
+### S3
+
+- simple
+- no caching
+- less management
+
+### S3 + CloudFront
+
+- content is cached close to users
+- fine-grained control over cache lifecycles
+- custom SSL certifications
+- multiple domain names
+
+```bash
+amplify status
+
+amplify hosting add
+amplify publish
+
+amplify status
+```
+
+## push vs publish
+
+### Both
+
+- Update resources in CloudFormation
+- Pushes API, CDN and other changes
+
+### Only Publish
+
+- Build React app
+- Publishes static content to S3
