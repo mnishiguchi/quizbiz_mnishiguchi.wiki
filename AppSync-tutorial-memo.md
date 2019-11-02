@@ -6,7 +6,7 @@
 ## Creating a new API
 
 - 1. Create IAM role
-  - Data source role: grants AppSync access to DynamoDB tables or other data sources
+  - Data source role: grants AppSync access to DynamoDB tables or other data sources [example](https://github.com/mnishiguchi/quizbiz_mnishiguchi/wiki/Data-source-access-policy-example)
   - Logging role: grants AppSync access to send logs to CloudWatch
 - 2. Create an AppSync API instance
   - Enable logging in Settings section
