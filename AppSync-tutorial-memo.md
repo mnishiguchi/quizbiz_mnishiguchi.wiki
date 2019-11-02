@@ -76,3 +76,11 @@ client -> request template  -> data source -> response template -> client
 ```
 
 https://docs.aws.amazon.com/appsync/latest/devguide/resolver-util-reference.html
+
+## Create an APP
+
+```bash
+npx create-react-app quizbiz_mnishiguchi
+cd quizbiz_mnishiguchi
+yarn add lodash async-retry semantic-ui-css semantic-ui-react aws-amplify-react aws-amplify
+```
