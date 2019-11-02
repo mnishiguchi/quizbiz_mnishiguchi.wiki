@@ -144,6 +144,7 @@ amplify status
 
 - GraphQL transform doc: https://aws-amplify.github.io/docs/cli-toolchain/graphql
 - can be added either on a type or attribute
+- amplify generates schema based on a basic schema with annotations
 
 ```
 type MyType @HERE {
@@ -180,3 +181,124 @@ type MyType @HERE {
 - search by match, matchPhrase, multiMatch etc
 - DynamoDB still maintains records but ElasticSearch is used for searches
 
+## Amplify Schema Generator
+
+```
+amplify api add
+? Do you have an annotated GraphQL schema? Yes
+? Provide your schema file path:
+
+amplify push
+
+| Category | Resource name   | Operation | Provider plugin   |
+| -------- | --------------- | --------- | ----------------- |
+| Api      | quizbiz         | Create    | awscloudformation |
+| Hosting  | S3AndCloudFront | No Change | awscloudformation |
+? Are you sure you want to continue? Yes
+? Do you want to generate code for your newly created GraphQL API (Y/n) n
+```
+
+```
+# Example schema.graphql
+type Question @model @versioned {
+  id: ID!
+  text: String!
+  tags: [String]
+  links: [String]
+  explanation: String
+  answers: [Answer] @connection(name: "QuestionChoices")
+}
+
+type Answer @model @versioned {
+  id: ID!
+  text: String
+  correct: Boolean
+  question: Question @connection(name: "QuestionChoices")
+}
+
+type Quiz @model(queries: {list: "listQuizzes", get: "getQuiz"}) @versioned {
+  id: ID!
+  title: String!
+  questions: [Question] @connection
+}
+```
+
+## The amplify directory
+
+- Only place we edit is `amplify/backend/api/[api-name]/schema.graphql` your annoatated graphql schema.
+
+## Cognito
+
+- Identity Pools
+  - for self-namaged users
+- Identity Provider integrations
+  - for social (FB, Twitter, Google and Amazon)
+  - requires signup for dev program
+- User groups
+  - support for [S3 Access Control List(ACL)](https://docs.aws.amazon.com/AmazonS3/latest/dev/acl-overview.html)
+- Customize email and SMS messages for Multi-factor authentication
+- Customize attributes for your users ex. name, email
+- Can switch from Identity Pool to Identity Provider integrations without changing code
+
+## Add auth
+
+```bash
+# Set up Congnito
+amplify add auth
+amplify push
+
+# Verify that Cognito is installed
+cat src/aws-exports.js
+
+# Switch from API key to Amazon Cognito User Pool
+amplify api update
+amplify push
+```
+
+In AppSync Queries page, try to run a query
+
+- It is expected to fail.
+
+```
+query AllQuestions {
+  listQuestions {
+    nextToken
+    items {
+      id
+      text
+      answers {
+        nextToken
+      }
+      explanation
+    }
+  }
+}
+```
+
+```json
+{
+  "errors": [
+    {
+      "errorType": "UnauthorizedException",
+      "message": "Unable to parse JWT token."
+    }
+  ]
+}
+```
+
+In Cognito Console, create:
+
+- a user
+- an app client
+  - uncheck `Generate client secret`
+  - check `Enable username-password (non-SRP) flow for app-based authentication (USER_PASSWORD_AUTH)`
+  - get an app client ID
+
+In AppSync Queries page, log in as that user using the app client ID.
+
+- Now I can run queries.
+
+
+## TODO
+
+- [ ] how to prefix DynamoDB table name? ex: `mnishiguchi-Quiz`
