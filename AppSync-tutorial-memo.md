@@ -1,0 +1,78 @@
+# AppSync tutorial memo
+
+- November 1, 2019 at 9:09:53 PM EDT
+
+## Tutorial
+
+- https://github.com/ACloudGuru-Resources/Course_Introduction_to_AWS_AppSync
+
+## Creating a new API
+
+- 1. Create IAM role
+  - Data source role: grants AppSync access to DynamoDB tables or other data sources
+  - Logging role: grants AppSync access to send logs to CloudWatch
+- 2. Create an AppSync API instance
+  - Enable logging in Settings section
+  - Design a schema in Schema section
+- 3. Create data source (DynamoDB)
+- 4. Register data source in the AppSinc instance
+- 5. Connect to the API
+  - Attach resolvers to schema
+- 6. Run test queries
+  - Create a record
+  - Get a single item by id
+  - Get a list of all items
+
+## Terms
+
+- Role: IAM object that lets AppSync access other services
+  - Data source role: grants AppSync access to DynamoDB tables or other data sources
+  - Logging role: grants AppSync access to send logs to CloudWatch
+- API: all the components behind an endpoint
+- Data Source: any onf the AppSync-supported providers for user data, such as DynamoDB or ElasticSearch
+- Resolver: a transformation written using Velocity Template Language(VTL) that changes the output from a data source to match the output of a schema
+
+## DynamoDB
+
+- A fully-managed database that offers NoSQL key-value and query operations
+- Scaling is up to your throughput settings
+- All fields EXCEPT keys are optional
+- Queries should be planned in advance
+- requires forethought and schema design
+
+### Query
+
+- executed against a pre-selected field or pair of fields
+- must have an index created in advance
+- eliminates need to scan entire database
+
+### Global index
+
+- have independent read/write capacity
+
+## Velocity Template Language(VTL)
+
+- A simple programming language.
+- Your input is variables such as `$context` and the output is a JSON document.
+- Strings, lists, maps and numbers can be altered in VLT
+- Can be used to:
+  - set defaults
+  - normalize values using built-in functions such as `String.upper()` or `$util.defaultNull`
+- Because GraphQL can include Cognito user and group information, resolvers can perform object-level authorization.
+
+## Resolver
+
+- a transformation written using Velocity Template Language(VTL)
+- consists of:
+  - request mapping template
+  - response mapping template
+
+```
+                         _______schama________
+                        |                     |
+client -> request template  -> data source -> response template -> client
+           $ctx.args.input     (DynamoDB etc)  $ctx.result
+           Format request                      Dump JSON
+```
+
+https://docs.aws.amazon.com/appsync/latest/devguide/resolver-util-reference.html
