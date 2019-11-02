@@ -240,7 +240,7 @@ type Quiz @model(queries: {list: "listQuizzes", get: "getQuiz"}) @versioned {
 - Customize attributes for your users ex. name, email
 - Can switch from Identity Pool to Identity Provider integrations without changing code
 
-## Add auth
+## Add authentication using Cognito
 
 ```bash
 # Set up Congnito
@@ -298,6 +298,52 @@ In AppSync Queries page, log in as that user using the app client ID.
 
 - Now I can run queries.
 
+## Authorization for queries and mutations
+
+### authorization checks
+
+- get: If the record's owner is not the same as the logged-in user (via `$ctx.identity.username`), throw `$util.unauthorized()`
+- list: Filter `$ctx.result.items` for owned items
+- create: Inject the logged-in user's `$ctx.identity.username` as the owner field automatically
+- update: Add conditional update that checks the stored owner field is the same as `$ctx.identity.username`
+- delete: Checks the stored owner field is the same as `$ctx.identity.username`
+
+### Examples
+
+Reject access unless user is an owner.
+
+```
+type MyThing
+  @model
+  @auth(rules: [{ allow: owner }])
+{
+  id: ID!
+  title: String!
+}
+```
+
+Authorize the "instructors" group for everything and anthorize the "students" group only for `get` and `list`.
+
+```
+type Quiz
+  @model(queries: {list: "listQuizzes", get: "getQuiz"})
+  @versioned
+  @auth(
+    rules: [
+      { allow: groups, groups: ["instructors"] },
+      {
+        allow: groups, groups: ["students"],
+        mutations: [],
+        queries: [get, list]
+      },
+    ]
+  )
+{
+  id: ID!
+  title: String!
+  questions: [Question] @connection
+}
+```
 
 ## TODO
 
